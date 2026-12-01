@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VizsgaremekBackend.Dtos;
 using VizsgaremekBackend.Exceptions;
@@ -7,6 +8,7 @@ namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[Authorize(Roles = "SysAdmin")]
 public class LogController(LogService logService) : ControllerBase
 {
     /// <summary>

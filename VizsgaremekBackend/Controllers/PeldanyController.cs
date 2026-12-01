@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using VizsgaremekBackend.Dtos;
@@ -7,6 +8,7 @@ using VizsgaremekBackend.Exceptions;
 namespace VizsgaremekBackend.Controllers;
 [ApiController]
 [Route("[controller]")]
+[Authorize(Roles = "SysAdmin,DeviceAdmin")]
 public class PeldanyController(IPeldanyService peldanyService) : ControllerBase
 {
     /// <summary>

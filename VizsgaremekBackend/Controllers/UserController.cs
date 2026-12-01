@@ -10,6 +10,7 @@ namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[Authorize]
 public class UserController(IUserService userService, IUserRoleService userRoleService, IMapper mapper) : ControllerBase
 {
     /// <summary>
@@ -79,6 +80,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <returns>An HTTP 200 OK response containing the matching <see cref="UserReadDto"/> items.</returns>
     /// <exception cref="BadRequestException">Thrown when <paramref name="limit"/> is greater than 100, or when <paramref name="limit"/> or <paramref name="offset"/> is negative.</exception>
     [HttpGet]
+    [Authorize(Roles = "SysAdmin,UserAdmin,DeviceAdmin")]
     public async Task<ActionResult<List<UserReadDto>>> SearchAsync(string? q, int? limit, int? offset)
     {
         const int maxResults = 100;
@@ -98,6 +100,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     
     
     [HttpGet("count")]
+    [Authorize(Roles = "SysAdmin,UserAdmin,DeviceAdmin")]
     public async Task<ActionResult<int>> SearchCountAsync(string? q)
     {
         q ??= string.Empty;
@@ -113,6 +116,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <returns>An HTTP 200 OK response containing the requested <see cref="UserReadDto"/>.</returns>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no user exists with the specified <paramref name="id"/>.</exception>
     [HttpGet("{id:guid}")]
+    [Authorize(Roles = "SysAdmin,UserAdmin,DeviceAdmin")]
     public async Task<ActionResult<UserReadDto>> GetAsync(Guid id)
     {
         return Ok(await userService.GetAsync(id));
@@ -127,6 +131,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <exception cref="BadRequestException">Thrown when the password is missing or the identity operation fails with a non-conflict error.</exception>
     /// <exception cref="ConflictException">Thrown when a user with the same user name or email already exists.</exception>
     [HttpPost]
+    [Authorize(Roles = "SysAdmin,UserAdmin")]
     public async Task<ActionResult> PostAsync([FromBody] UserWriteDto userWriteDto)
     {
         UserReadDto res = await userService.PostAsync(userWriteDto);
@@ -143,6 +148,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="userWriteDto"/> is <c>null</c>.</exception>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no user exists with the specified <paramref name="id"/>.</exception>
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "SysAdmin,UserAdmin")]
     public async Task<ActionResult> PutAsync(Guid id, [FromBody] UserWriteDto userWriteDto)
     {
         await userService.PutAsync(id, userWriteDto);
@@ -157,6 +163,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no user exists with the specified <paramref name="id"/>.</exception>
     /// <exception cref="BadRequestException">Thrown when the identity delete operation fails.</exception>
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "SysAdmin,UserAdmin")]
     public async Task<ActionResult> DeleteAsync(Guid id)
     {
         await userService.DeleteAsync(id);
@@ -170,6 +177,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <returns>An HTTP 200 OK response containing the user's <see cref="KolcsonzesReadDto"/> items.</returns>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no user exists with the specified <paramref name="id"/>.</exception>
     [HttpGet("{id:guid}/kolcsonzesek")]
+    [Authorize(Roles = "SysAdmin,UserAdmin,DeviceAdmin")]
     public async Task<ActionResult<KolcsonzesReadDto[]>> GetKolcsonzesekAsync(Guid id)
     {
         return Ok(await userService.GetKolcsonzesekAsync(id));
@@ -182,6 +190,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <returns>An HTTP 200 OK response containing the user's <see cref="RendelesReadDto"/> items.</returns>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no user exists with the specified <paramref name="id"/>.</exception>
     [HttpGet("{id:guid}/rendelesek")]
+    [Authorize(Roles = "SysAdmin,UserAdmin,DeviceAdmin")]
     public async Task<ActionResult<RendelesReadDto[]>> GetRendelesekAsync(Guid id)
     {
         return Ok(await userService.GetRendelesekAsync(id));
@@ -194,6 +203,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <returns>An HTTP 200 OK response containing the user's <see cref="PeldanyReadDto"/> items.</returns>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no user exists with the specified <paramref name="id"/>.</exception>
     [HttpGet("{id:guid}/felelossegek")]
+    [Authorize(Roles = "SysAdmin,UserAdmin,DeviceAdmin")]
     public async Task<ActionResult<PeldanyReadDto[]>> GetFelelossegekAsync(Guid id)
     {
         return Ok(await userService.GetFelelossegekAsync(id));
@@ -210,6 +220,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no user exists with the specified <paramref name="id"/>.</exception>
     /// <exception cref="ConflictException">Thrown when the user already has the role or does not have it when removal is requested.</exception>
     [HttpPut("{id:guid}/SysAdmin")]
+    [Authorize(Roles = "SysAdmin")]
     public async Task<ActionResult> SetSysAdminRoleAsync(Guid id, bool set = true)
     {
         await userRoleService.SetSysAdminRoleAsync(id, set);
@@ -227,6 +238,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no user exists with the specified <paramref name="id"/>.</exception>
     /// <exception cref="ConflictException">Thrown when the user already has the role or does not have it when removal is requested.</exception>
     [HttpPut("{id:guid}/UserAdmin")]
+    [Authorize(Roles = "SysAdmin")]
     public async Task<ActionResult> SetUserAdminRoleAsync(Guid id, bool set = true)
     {
         await userRoleService.SetUserAdminRoleAsync(id, set);
@@ -244,6 +256,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no user exists with the specified <paramref name="id"/>.</exception>
     /// <exception cref="ConflictException">Thrown when the user already has the role or does not have it when removal is requested.</exception>
     [HttpPut("{id:guid}/DeviceAdmin")]
+    [Authorize(Roles = "SysAdmin")]
     public async Task<ActionResult> SetDeviceAdminRoleAsync(Guid id, bool set = true)
     {
         await userRoleService.SetDeviceAdminRoleAsync(id, set);

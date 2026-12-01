@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VizsgaremekBackend.Dtos;
 using VizsgaremekBackend.Exceptions;
@@ -7,6 +8,7 @@ namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[Authorize]
 public class LocationController(LocationService locationService) : ControllerBase
 {
     /// <summary>
@@ -54,6 +56,7 @@ public class LocationController(LocationService locationService) : ControllerBas
     /// <returns>An HTTP 201 Created response containing the created <see cref="LocationReadDto"/> and its location.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="locationWriteDto"/> is <c>null</c>.</exception>
     [HttpPost]
+    [Authorize(Roles = "SysAdmin,DeviceAdmin")]
     public async Task<ActionResult> PostAsync([FromBody] LocationWriteDto locationWriteDto)
     {
         LocationReadDto res = await locationService.PostAsync(locationWriteDto);
@@ -69,6 +72,7 @@ public class LocationController(LocationService locationService) : ControllerBas
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="locationWriteDto"/> is <c>null</c>.</exception>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no location exists with the specified <paramref name="id"/>.</exception>
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "SysAdmin,DeviceAdmin")]
     public async Task<ActionResult> PutAsync(Guid id, [FromBody] LocationWriteDto locationWriteDto)
     {
         await locationService.PutAsync(id, locationWriteDto);
@@ -82,6 +86,7 @@ public class LocationController(LocationService locationService) : ControllerBas
     /// <returns>An HTTP 204 No Content response when the deletion succeeds.</returns>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no location exists with the specified <paramref name="id"/>.</exception>
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "SysAdmin,DeviceAdmin")]
     public async Task<ActionResult> DeleteAsync(Guid id)
     {
         await locationService.DeleteAsync(id);

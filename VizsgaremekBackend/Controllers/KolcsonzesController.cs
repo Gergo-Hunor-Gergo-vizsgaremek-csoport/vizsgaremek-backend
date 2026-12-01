@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VizsgaremekBackend.Dtos;
 using VizsgaremekBackend.Interfaces;
@@ -6,6 +7,7 @@ namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[Authorize(Roles = "SysAdmin,DeviceAdmin")]
 public class KolcsonzesController(IKolcsonzesService kolcsonzesService) : ControllerBase
 {
     /// <summary>

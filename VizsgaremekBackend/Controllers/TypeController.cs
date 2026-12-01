@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VizsgaremekBackend.Dtos;
 using VizsgaremekBackend.Exceptions;
@@ -7,6 +8,7 @@ namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[Authorize]
 public class TypeController(TypeService typeService) : ControllerBase
 {
     /// <summary>
@@ -63,6 +65,7 @@ public class TypeController(TypeService typeService) : ControllerBase
     /// <returns>An HTTP 201 Created response containing the created <see cref="TypeReadDto"/> and its location.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="typeWriteDto"/> is <c>null</c>.</exception>
     [HttpPost]
+    [Authorize(Roles = "SysAdmin,DeviceAdmin")]
     public async Task<ActionResult> PostAsync([FromBody] TypeWriteDto typeWriteDto)
     {
         TypeReadDto res = await typeService.PostAsync(typeWriteDto);
@@ -78,6 +81,7 @@ public class TypeController(TypeService typeService) : ControllerBase
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="typeWriteDto"/> is <c>null</c>.</exception>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no type exists with the specified <paramref name="id"/>.</exception>
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "SysAdmin,DeviceAdmin")]
     public async Task<ActionResult> PutAsync(Guid id, [FromBody] TypeWriteDto typeWriteDto)
     {
         await typeService.PutAsync(id, typeWriteDto);
@@ -91,6 +95,7 @@ public class TypeController(TypeService typeService) : ControllerBase
     /// <returns>An HTTP 204 No Content response when the deletion succeeds.</returns>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no type exists with the specified <paramref name="id"/>.</exception>
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "SysAdmin,DeviceAdmin")]
     public async Task<ActionResult> DeleteAsync(Guid id)
     {
         await typeService.DeleteAsync(id);
@@ -107,6 +112,7 @@ public class TypeController(TypeService typeService) : ControllerBase
     /// <exception cref="BadRequestException">Thrown when <paramref name="limit"/> is greater than 100, or when <paramref name="limit"/> or <paramref name="offset"/> is negative.</exception>
     /// <exception cref="VizsgaremekBackend.Exceptions.NotFoundException">Thrown when no type exists with the specified <paramref name="id"/>.</exception>
     [HttpGet("{id:guid}/peldanyok")]
+    [Authorize(Roles = "SysAdmin,DeviceAdmin")]
     public async Task<ActionResult<PeldanyReadDto[]>> GetPeldanysAsync(Guid id, int? limit, int? offset)
     {
         const int maxResults = 100;
