@@ -25,6 +25,8 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
 
         UserReadDto dto = mapper.Map<UserReadDto>(user);
 
+        (dto.IsSysAdmin,dto.IsUserAdmin,dto.IsDeviceAdmin) = await userRoleService.GetUserRolesAsync(user.Id);
+
         return Ok(dto);
     }
 
@@ -93,6 +95,12 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
         q ??= string.Empty;
 
         List<UserReadDto> result = await userService.SearchAsync(q, limit.Value, offset.Value);
+
+        foreach (var dto in result)
+        {
+            (dto.IsSysAdmin,dto.IsUserAdmin,dto.IsDeviceAdmin) = await userRoleService.GetUserRolesAsync(dto.Id);
+        }
+        
         return Ok(result);
     }
     
@@ -115,7 +123,9 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<UserReadDto>> GetAsync(Guid id)
     {
-        return Ok(await userService.GetAsync(id));
+        UserReadDto dto =  await userService.GetAsync(id);
+        (dto.IsSysAdmin,dto.IsUserAdmin,dto.IsDeviceAdmin) = await userRoleService.GetUserRolesAsync(dto.Id);
+        return dto;
     }
 
     /// <summary>
