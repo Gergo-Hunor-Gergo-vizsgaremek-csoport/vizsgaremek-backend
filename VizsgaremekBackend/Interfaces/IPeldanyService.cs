@@ -16,6 +16,8 @@ public interface IPeldanyService
     public Task<PeldanyReadDto[]> GetByTypeIdAsync(Guid typeId, int limit, int offset);
     
     public Task<int> PeldanyCounterAsync(Guid id);
+    
+    public Task<int> ChildrenCounterAsync(Guid id);
 
     /// <summary>
     /// Creates a new item instance (példány).
