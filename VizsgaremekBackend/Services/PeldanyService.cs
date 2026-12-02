@@ -41,6 +41,14 @@ public class PeldanyService(VizsgaremekContext vizsgaremekContext, IMapper mappe
             .CountAsync();
     }
 
+    public async Task<int> ChildrenCounterAsync(Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        
+        return await vizsgaremekContext.Peldanys
+            .Where(x => x.ParentId == id)
+            .CountAsync();
+    }
 
     /// <inheritdoc />
     public async Task<PeldanyReadDto> PostAsync(PeldanyWriteDto dto)

@@ -42,6 +42,13 @@ public class PeldanyController(IPeldanyService peldanyService) : ControllerBase
         int result = (await peldanyService.PeldanyCounterAsync(q));
         return Ok(result);
     }
+    
+    [HttpGet("{id:guid}/children/count")]
+    public async Task<ActionResult<int>> ChildrenCounterAsync(Guid id)
+    {
+        int result = (await peldanyService.ChildrenCounterAsync(id));
+        return Ok(result);
+    }
 
     /// <summary>
     /// Creates a new item instance (példány).
