@@ -125,7 +125,7 @@ public class UserController(IUserService userService, IUserRoleService userRoleS
     {
         UserReadDto dto =  await userService.GetAsync(id);
         (dto.IsSysAdmin,dto.IsUserAdmin,dto.IsDeviceAdmin) = await userRoleService.GetUserRolesAsync(dto.Id);
-        return dto;
+        return Ok(dto);
     }
 
     /// <summary>
