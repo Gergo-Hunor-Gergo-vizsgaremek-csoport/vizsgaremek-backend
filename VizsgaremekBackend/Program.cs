@@ -29,6 +29,9 @@ public class Program
                 ForcePathStyle = true,
                 AuthenticationRegion = "us-east-1",
             };
+
+            if (opt.SocketPath is not null)
+                config.HttpClientFactory = new UnixSocketHttpClientFactory(opt.SocketPath);
             
             BasicAWSCredentials credentials = new(opt.AccessKey, opt.SecretKey);
             
