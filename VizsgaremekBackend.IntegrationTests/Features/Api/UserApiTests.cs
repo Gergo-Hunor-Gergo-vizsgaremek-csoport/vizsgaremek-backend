@@ -23,10 +23,10 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
         var client = fixture.Factory.CreateClient();
         var w1 = NewWrite("AlphaUser");
         var w2 = NewWrite("BetaUser");
-        var a = await (await client.PostAsJsonAsync("/User", w1)).Content.ReadFromJsonAsync<UserReadDto>();
-        var b = await (await client.PostAsJsonAsync("/User", w2)).Content.ReadFromJsonAsync<UserReadDto>();
+        var a = await (await client.PostAsJsonAsync("/api/User", w1)).Content.ReadFromJsonAsync<UserReadDto>();
+        var b = await (await client.PostAsJsonAsync("/api/User", w2)).Content.ReadFromJsonAsync<UserReadDto>();
 
-        var resp = await client.GetAsync($"/User?q={w1.UserName}");
+        var resp = await client.GetAsync($"/api/User?q={w1.UserName}");
         var list = await resp.Content.ReadFromJsonAsync<List<UserReadDto>>();
 
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -38,7 +38,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Search_WhenLimitTooLarge_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/User?limit=101");
+        var resp = await client.GetAsync("/api/User?limit=101");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -46,7 +46,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Search_WhenLimitNegative_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/User?limit=-1");
+        var resp = await client.GetAsync("/api/User?limit=-1");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -54,7 +54,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Search_WhenOffsetNegative_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/User?offset=-1");
+        var resp = await client.GetAsync("/api/User?offset=-1");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -62,8 +62,8 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task GetById_WhenExists_ShouldReturnOk()
     {
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
-        var resp = await client.GetAsync($"/User/{created!.Id}");
+        var created = await (await client.PostAsJsonAsync("/api/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
+        var resp = await client.GetAsync($"/api/User/{created!.Id}");
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
@@ -71,7 +71,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task GetById_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/User/{Guid.NewGuid()}");
+        var resp = await client.GetAsync($"/api/User/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -79,7 +79,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Post_WithValidDto_ShouldReturnCreated()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PostAsJsonAsync("/User", NewWrite());
+        var resp = await client.PostAsJsonAsync("/api/User", NewWrite());
         resp.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
@@ -89,7 +89,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
         var client = fixture.Factory.CreateClient();
         var w = NewWrite();
         w.Password = null;
-        var resp = await client.PostAsJsonAsync("/User", w);
+        var resp = await client.PostAsJsonAsync("/api/User", w);
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -99,18 +99,18 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
         //Arrange
         var client = fixture.Factory.CreateClient();
         var w = NewWrite();
-        var created = await (await client.PostAsJsonAsync("/User", w)).Content.ReadFromJsonAsync<UserReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/User", w)).Content.ReadFromJsonAsync<UserReadDto>();
         w.Password = null;
         var newEmail = $"upd_{Guid.NewGuid():N}@example.com";
         w.Email = newEmail;
 
         //Act
-        var putResp = await client.PutAsJsonAsync($"/User/{created!.Id}", w);
+        var putResp = await client.PutAsJsonAsync($"/api/User/{created!.Id}", w);
 
         //Assert
         putResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/User/{created.Id}");
+        var getResp = await client.GetAsync($"/api/User/{created.Id}");
         var updated = await getResp.Content.ReadFromJsonAsync<UserReadDto>();
         updated!.Email.Should().Be(newEmail);
     }
@@ -121,7 +121,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
         var client = fixture.Factory.CreateClient();
         var w = NewWrite();
         w.Password = null;
-        var resp = await client.PutAsJsonAsync($"/User/{Guid.NewGuid()}", w);
+        var resp = await client.PutAsJsonAsync($"/api/User/{Guid.NewGuid()}", w);
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -130,15 +130,15 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     {
         //Arrange
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
 
         //Act
-        var delResp = await client.DeleteAsync($"/User/{created!.Id}");
+        var delResp = await client.DeleteAsync($"/api/User/{created!.Id}");
 
         //Assert
         delResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/User/{created.Id}");
+        var getResp = await client.GetAsync($"/api/User/{created.Id}");
         getResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -146,7 +146,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Delete_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.DeleteAsync($"/User/{Guid.NewGuid()}");
+        var resp = await client.DeleteAsync($"/api/User/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -154,7 +154,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task GetKolcsonzesek_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/User/{Guid.NewGuid()}/kolcsonzesek");
+        var resp = await client.GetAsync($"/api/User/{Guid.NewGuid()}/kolcsonzesek");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -162,7 +162,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task GetRendelesek_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/User/{Guid.NewGuid()}/rendelesek");
+        var resp = await client.GetAsync($"/api/User/{Guid.NewGuid()}/rendelesek");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -170,7 +170,7 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task GetFelelossegek_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/User/{Guid.NewGuid()}/felelossegek");
+        var resp = await client.GetAsync($"/api/User/{Guid.NewGuid()}/felelossegek");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -179,10 +179,10 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     {
         //Arrange
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
 
         //Act
-        var resp = await client.PutAsync($"/User/{created!.Id}/SysAdmin?set=true", null);
+        var resp = await client.PutAsync($"/api/User/{created!.Id}/SysAdmin?set=true", null);
 
         //Assert
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -200,10 +200,10 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     {
         //Arrange
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
 
         //Act
-        var resp = await client.PutAsync($"/User/{created!.Id}/UserAdmin?set=true", null);
+        var resp = await client.PutAsync($"/api/User/{created!.Id}/UserAdmin?set=true", null);
 
         //Assert
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -221,10 +221,10 @@ public class UserApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     {
         //Arrange
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/User", NewWrite())).Content.ReadFromJsonAsync<UserReadDto>();
 
         //Act
-        var resp = await client.PutAsync($"/User/{created!.Id}/DeviceAdmin?set=true", null);
+        var resp = await client.PutAsync($"/api/User/{created!.Id}/DeviceAdmin?set=true", null);
 
         //Assert
         resp.StatusCode.Should().Be(HttpStatusCode.OK);

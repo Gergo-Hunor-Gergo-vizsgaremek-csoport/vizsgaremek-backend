@@ -12,9 +12,9 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task GetById_WhenExists_ShouldReturnOk()
     {
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Location", new LocationWriteDto { Name = "GetLoc" })).Content.ReadFromJsonAsync<LocationReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Location", new LocationWriteDto { Name = "GetLoc" })).Content.ReadFromJsonAsync<LocationReadDto>();
 
-        var resp = await client.GetAsync($"/Location/{created!.Id}");
+        var resp = await client.GetAsync($"/api/Location/{created!.Id}");
 
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
     }
@@ -24,7 +24,7 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     {
         var client = fixture.Factory.CreateClient();
 
-        var resp = await client.GetAsync($"/Location/{Guid.NewGuid()}");
+        var resp = await client.GetAsync($"/api/Location/{Guid.NewGuid()}");
 
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
@@ -33,10 +33,10 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task Search_WhenMatchExists_ShouldReturnOnlyMatchingResults()
     {
         var client = fixture.Factory.CreateClient();
-        var a = await (await client.PostAsJsonAsync("/Location", new LocationWriteDto { Name = "AlphaApiLoc" })).Content.ReadFromJsonAsync<LocationReadDto>();
-        var b = await (await client.PostAsJsonAsync("/Location", new LocationWriteDto { Name = "BetaApiLoc" })).Content.ReadFromJsonAsync<LocationReadDto>();
+        var a = await (await client.PostAsJsonAsync("/api/Location", new LocationWriteDto { Name = "AlphaApiLoc" })).Content.ReadFromJsonAsync<LocationReadDto>();
+        var b = await (await client.PostAsJsonAsync("/api/Location", new LocationWriteDto { Name = "BetaApiLoc" })).Content.ReadFromJsonAsync<LocationReadDto>();
 
-        var resp = await client.GetAsync("/Location?q=AlphaApiLoc");
+        var resp = await client.GetAsync("/api/Location?q=AlphaApiLoc");
         var list = await resp.Content.ReadFromJsonAsync<List<LocationReadDto>>();
 
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -48,7 +48,7 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task Search_WhenLimitTooLarge_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Location?limit=101");
+        var resp = await client.GetAsync("/api/Location?limit=101");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -56,7 +56,7 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task Search_WhenLimitNegative_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Location?limit=-1");
+        var resp = await client.GetAsync("/api/Location?limit=-1");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -64,7 +64,7 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task Search_WhenOffsetNegative_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Location?offset=-1");
+        var resp = await client.GetAsync("/api/Location?offset=-1");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -72,7 +72,7 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task Post_WithValidDto_ShouldReturnCreated()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PostAsJsonAsync("/Location", new LocationWriteDto { Name = "PostLoc" });
+        var resp = await client.PostAsJsonAsync("/api/Location", new LocationWriteDto { Name = "PostLoc" });
         resp.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
@@ -81,15 +81,15 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     {
         //Arrange
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Location", new LocationWriteDto { Name = "Old" })).Content.ReadFromJsonAsync<LocationReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Location", new LocationWriteDto { Name = "Old" })).Content.ReadFromJsonAsync<LocationReadDto>();
 
         //Act
-        var putResp = await client.PutAsJsonAsync($"/Location/{created!.Id}", new LocationWriteDto { Name = "New" });
+        var putResp = await client.PutAsJsonAsync($"/api/Location/{created!.Id}", new LocationWriteDto { Name = "New" });
 
         //Assert
         putResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Location/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Location/{created.Id}");
         var updated = await getResp.Content.ReadFromJsonAsync<LocationReadDto>();
         updated!.Name.Should().Be("New");
     }
@@ -98,7 +98,7 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task Put_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PutAsJsonAsync($"/Location/{Guid.NewGuid()}", new LocationWriteDto { Name = "New" });
+        var resp = await client.PutAsJsonAsync($"/api/Location/{Guid.NewGuid()}", new LocationWriteDto { Name = "New" });
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -107,15 +107,15 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     {
         //Arrange
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Location", new LocationWriteDto { Name = "Del" })).Content.ReadFromJsonAsync<LocationReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Location", new LocationWriteDto { Name = "Del" })).Content.ReadFromJsonAsync<LocationReadDto>();
 
         //Act
-        var delResp = await client.DeleteAsync($"/Location/{created!.Id}");
+        var delResp = await client.DeleteAsync($"/api/Location/{created!.Id}");
 
         //Assert
         delResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Location/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Location/{created.Id}");
         getResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -123,7 +123,7 @@ public class LocationApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task Delete_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.DeleteAsync($"/Location/{Guid.NewGuid()}");
+        var resp = await client.DeleteAsync($"/api/Location/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }

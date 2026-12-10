@@ -10,7 +10,7 @@ public class AdminApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixt
     public async Task MigrateDatabase_WhenCalled_ShouldReturnOk()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Admin/MigrateDatabase");
+        var resp = await client.GetAsync("/api/Admin/MigrateDatabase");
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 }

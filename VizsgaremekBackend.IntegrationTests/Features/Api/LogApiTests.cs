@@ -26,9 +26,9 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
     {
         var userId = await CreateUserIdAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Log", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Log", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
 
-        var resp = await client.GetAsync($"/Log/{created!.Id}");
+        var resp = await client.GetAsync($"/api/Log/{created!.Id}");
 
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
     }
@@ -37,7 +37,7 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
     public async Task GetById_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/Log/{Guid.NewGuid()}");
+        var resp = await client.GetAsync($"/api/Log/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -46,10 +46,10 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
     {
         var userId = await CreateUserIdAsync();
         var client = fixture.Factory.CreateClient();
-        var a = await (await client.PostAsJsonAsync("/Log", new LogWriteDto { Type = "AlphaApiLog", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
-        var b = await (await client.PostAsJsonAsync("/Log", new LogWriteDto { Type = "BetaApiLog", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
+        var a = await (await client.PostAsJsonAsync("/api/Log", new LogWriteDto { Type = "AlphaApiLog", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
+        var b = await (await client.PostAsJsonAsync("/api/Log", new LogWriteDto { Type = "BetaApiLog", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
 
-        var resp = await client.GetAsync("/Log?q=AlphaApiLog");
+        var resp = await client.GetAsync("/api/Log?q=AlphaApiLog");
         var list = await resp.Content.ReadFromJsonAsync<List<LogReadDto>>();
 
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -61,7 +61,7 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
     public async Task Search_WhenLimitTooLarge_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Log?limit=101");
+        var resp = await client.GetAsync("/api/Log?limit=101");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -69,7 +69,7 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
     public async Task Search_WhenLimitNegative_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Log?limit=-1");
+        var resp = await client.GetAsync("/api/Log?limit=-1");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -77,7 +77,7 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
     public async Task Search_WhenOffsetNegative_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Log?offset=-1");
+        var resp = await client.GetAsync("/api/Log?offset=-1");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -86,7 +86,7 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
     {
         var userId = await CreateUserIdAsync();
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PostAsJsonAsync("/Log", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId });
+        var resp = await client.PostAsJsonAsync("/api/Log", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId });
         resp.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
@@ -96,15 +96,15 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
         //Arrange
         var userId = await CreateUserIdAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Log", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Log", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
 
         //Act
-        var putResp = await client.PutAsJsonAsync($"/Log/{created!.Id}", new LogWriteDto { Type = "T2", Message = "m2", Date = DateTime.UtcNow, UserId = userId });
+        var putResp = await client.PutAsJsonAsync($"/api/Log/{created!.Id}", new LogWriteDto { Type = "T2", Message = "m2", Date = DateTime.UtcNow, UserId = userId });
 
         //Assert
         putResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Log/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Log/{created.Id}");
         var updated = await getResp.Content.ReadFromJsonAsync<LogReadDto>();
         updated!.Type.Should().Be("T2");
         updated.Message.Should().Be("m2");
@@ -115,7 +115,7 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
     {
         var userId = await CreateUserIdAsync();
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PutAsJsonAsync($"/Log/{Guid.NewGuid()}", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId });
+        var resp = await client.PutAsJsonAsync($"/api/Log/{Guid.NewGuid()}", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId });
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -125,15 +125,15 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
         //Arrange
         var userId = await CreateUserIdAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Log", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Log", new LogWriteDto { Type = "T", Message = "m", Date = DateTime.UtcNow, UserId = userId })).Content.ReadFromJsonAsync<LogReadDto>();
 
         //Act
-        var delResp = await client.DeleteAsync($"/Log/{created!.Id}");
+        var delResp = await client.DeleteAsync($"/api/Log/{created!.Id}");
 
         //Assert
         delResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Log/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Log/{created.Id}");
         getResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -141,7 +141,7 @@ public class LogApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtur
     public async Task Delete_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.DeleteAsync($"/Log/{Guid.NewGuid()}");
+        var resp = await client.DeleteAsync($"/api/Log/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }

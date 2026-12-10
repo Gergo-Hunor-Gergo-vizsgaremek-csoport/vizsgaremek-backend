@@ -44,9 +44,9 @@ public class PeldanyApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
     {
         var (userId, typeId, locationId) = await SeedDepsAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Peldany", NewDto(userId, typeId, locationId))).Content.ReadFromJsonAsync<PeldanyReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Peldany", NewDto(userId, typeId, locationId))).Content.ReadFromJsonAsync<PeldanyReadDto>();
 
-        var resp = await client.GetAsync($"/Peldany/{created!.Id}");
+        var resp = await client.GetAsync($"/api/Peldany/{created!.Id}");
 
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
     }
@@ -55,7 +55,7 @@ public class PeldanyApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
     public async Task GetById_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/Peldany/{Guid.NewGuid()}");
+        var resp = await client.GetAsync($"/api/Peldany/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -64,7 +64,7 @@ public class PeldanyApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
     {
         var (userId, typeId, locationId) = await SeedDepsAsync();
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PostAsJsonAsync("/Peldany", NewDto(userId, typeId, locationId));
+        var resp = await client.PostAsJsonAsync("/api/Peldany", NewDto(userId, typeId, locationId));
         resp.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
@@ -74,16 +74,16 @@ public class PeldanyApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
         //Arrange
         var (userId, typeId, locationId) = await SeedDepsAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Peldany", NewDto(userId, typeId, locationId))).Content.ReadFromJsonAsync<PeldanyReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Peldany", NewDto(userId, typeId, locationId))).Content.ReadFromJsonAsync<PeldanyReadDto>();
         var dto = NewDto(userId, typeId, locationId, "d2");
 
         //Act
-        var putResp = await client.PutAsJsonAsync($"/Peldany/{created!.Id}", dto);
+        var putResp = await client.PutAsJsonAsync($"/api/Peldany/{created!.Id}", dto);
 
         //Assert
         putResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Peldany/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Peldany/{created.Id}");
         var updated = await getResp.Content.ReadFromJsonAsync<PeldanyReadDto>();
         updated!.Description.Should().Be("d2");
     }
@@ -93,7 +93,7 @@ public class PeldanyApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
     {
         var (userId, typeId, locationId) = await SeedDepsAsync();
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PutAsJsonAsync($"/Peldany/{Guid.NewGuid()}", NewDto(userId, typeId, locationId));
+        var resp = await client.PutAsJsonAsync($"/api/Peldany/{Guid.NewGuid()}", NewDto(userId, typeId, locationId));
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -103,15 +103,15 @@ public class PeldanyApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
         //Arrange
         var (userId, typeId, locationId) = await SeedDepsAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Peldany", NewDto(userId, typeId, locationId))).Content.ReadFromJsonAsync<PeldanyReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Peldany", NewDto(userId, typeId, locationId))).Content.ReadFromJsonAsync<PeldanyReadDto>();
 
         //Act
-        var delResp = await client.DeleteAsync($"/Peldany/{created!.Id}");
+        var delResp = await client.DeleteAsync($"/api/Peldany/{created!.Id}");
 
         //Assert
         delResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Peldany/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Peldany/{created.Id}");
         getResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -119,7 +119,7 @@ public class PeldanyApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
     public async Task Delete_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.DeleteAsync($"/Peldany/{Guid.NewGuid()}");
+        var resp = await client.DeleteAsync($"/api/Peldany/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }

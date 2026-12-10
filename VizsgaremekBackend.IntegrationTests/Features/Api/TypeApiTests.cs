@@ -12,8 +12,8 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task GetById_WhenExists_ShouldReturnOk()
     {
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
-        var resp = await client.GetAsync($"/Type/{created!.Id}");
+        var created = await (await client.PostAsJsonAsync("/api/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
+        var resp = await client.GetAsync($"/api/Type/{created!.Id}");
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
@@ -21,7 +21,7 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task GetById_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/Type/{Guid.NewGuid()}");
+        var resp = await client.GetAsync($"/api/Type/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -29,10 +29,10 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Search_WhenMatchExists_ShouldReturnOnlyMatchingResults()
     {
         var client = fixture.Factory.CreateClient();
-        var a = await (await client.PostAsJsonAsync("/Type", new TypeWriteDto { Name = "AlphaApiType", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
-        var b = await (await client.PostAsJsonAsync("/Type", new TypeWriteDto { Name = "BetaApiType", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
+        var a = await (await client.PostAsJsonAsync("/api/Type", new TypeWriteDto { Name = "AlphaApiType", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
+        var b = await (await client.PostAsJsonAsync("/api/Type", new TypeWriteDto { Name = "BetaApiType", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
 
-        var resp = await client.GetAsync("/Type?q=AlphaApiType");
+        var resp = await client.GetAsync("/api/Type?q=AlphaApiType");
         var array = await resp.Content.ReadFromJsonAsync<TypeReadDto[]>();
 
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -44,7 +44,7 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Search_WhenLimitTooLarge_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Type?limit=101");
+        var resp = await client.GetAsync("/api/Type?limit=101");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -52,7 +52,7 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Search_WhenLimitNegative_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Type?limit=-1");
+        var resp = await client.GetAsync("/api/Type?limit=-1");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -60,7 +60,7 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Search_WhenOffsetNegative_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync("/Type?offset=-1");
+        var resp = await client.GetAsync("/api/Type?offset=-1");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -68,7 +68,7 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Post_WithValidDto_ShouldReturnCreated()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PostAsJsonAsync("/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" });
+        var resp = await client.PostAsJsonAsync("/api/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" });
         resp.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
@@ -77,15 +77,15 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     {
         //Arrange
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
 
         //Act
-        var putResp = await client.PutAsJsonAsync($"/Type/{created!.Id}", new TypeWriteDto { Name = "N2", Description = "D2", Icon = "I2" });
+        var putResp = await client.PutAsJsonAsync($"/api/Type/{created!.Id}", new TypeWriteDto { Name = "N2", Description = "D2", Icon = "I2" });
 
         //Assert
         putResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Type/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Type/{created.Id}");
         var updated = await getResp.Content.ReadFromJsonAsync<TypeReadDto>();
         updated!.Name.Should().Be("N2");
         updated.Description.Should().Be("D2");
@@ -96,7 +96,7 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Put_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PutAsJsonAsync($"/Type/{Guid.NewGuid()}", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" });
+        var resp = await client.PutAsJsonAsync($"/api/Type/{Guid.NewGuid()}", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" });
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -105,15 +105,15 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     {
         //Arrange
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
 
         //Act
-        var delResp = await client.DeleteAsync($"/Type/{created!.Id}");
+        var delResp = await client.DeleteAsync($"/api/Type/{created!.Id}");
 
         //Assert
         delResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Type/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Type/{created.Id}");
         getResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -121,7 +121,7 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task Delete_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.DeleteAsync($"/Type/{Guid.NewGuid()}");
+        var resp = await client.DeleteAsync($"/api/Type/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -129,7 +129,7 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task GetPeldanys_WhenMissingType_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/Type/{Guid.NewGuid()}/peldanyok");
+        var resp = await client.GetAsync($"/api/Type/{Guid.NewGuid()}/peldanyok");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -137,8 +137,8 @@ public class TypeApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixtu
     public async Task GetPeldanys_WhenLimitTooLarge_ShouldReturnBadRequest()
     {
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
-        var resp = await client.GetAsync($"/Type/{created!.Id}/peldanyok?limit=101");
+        var created = await (await client.PostAsJsonAsync("/api/Type", new TypeWriteDto { Name = "N", Description = "D", Icon = "I" })).Content.ReadFromJsonAsync<TypeReadDto>();
+        var resp = await client.GetAsync($"/api/Type/{created!.Id}/peldanyok?limit=101");
         resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 }

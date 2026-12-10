@@ -31,9 +31,9 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     {
         var (userId, typeId, _) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
 
-        var resp = await client.GetAsync($"/Rendeles/{created!.Id}");
+        var resp = await client.GetAsync($"/api/Rendeles/{created!.Id}");
 
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
     }
@@ -42,7 +42,7 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task GetById_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/Rendeles/{Guid.NewGuid()}");
+        var resp = await client.GetAsync($"/api/Rendeles/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -51,7 +51,7 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     {
         var (userId, typeId, _) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PostAsJsonAsync("/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 });
+        var resp = await client.PostAsJsonAsync("/api/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 });
         resp.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
@@ -61,15 +61,15 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
         //Arrange
         var (userId, typeId, _) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
 
         //Act
-        var putResp = await client.PutAsJsonAsync($"/Rendeles/{created!.Id}", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 2, CompletedQuantity = 1 });
+        var putResp = await client.PutAsJsonAsync($"/api/Rendeles/{created!.Id}", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 2, CompletedQuantity = 1 });
 
         //Assert
         putResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Rendeles/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Rendeles/{created.Id}");
         var updated = await getResp.Content.ReadFromJsonAsync<RendelesReadDto>();
         updated!.Quantity.Should().Be(2);
         updated.CompletedQuantity.Should().Be(1);
@@ -80,7 +80,7 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     {
         var (userId, typeId, _) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PutAsJsonAsync($"/Rendeles/{Guid.NewGuid()}", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 });
+        var resp = await client.PutAsJsonAsync($"/api/Rendeles/{Guid.NewGuid()}", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 });
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -90,15 +90,15 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
         //Arrange
         var (userId, typeId, _) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
 
         //Act
-        var delResp = await client.DeleteAsync($"/Rendeles/{created!.Id}");
+        var delResp = await client.DeleteAsync($"/api/Rendeles/{created!.Id}");
 
         //Assert
         delResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Rendeles/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Rendeles/{created.Id}");
         getResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -106,7 +106,7 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     public async Task Delete_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.DeleteAsync($"/Rendeles/{Guid.NewGuid()}");
+        var resp = await client.DeleteAsync($"/api/Rendeles/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -116,10 +116,10 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
         //Arrange
         var (userId, typeId, peldanyId) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
 
         //Act
-        var assignResp = await client.PostAsJsonAsync($"/Rendeles/{created!.Id}/assign", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow });
+        var assignResp = await client.PostAsJsonAsync($"/api/Rendeles/{created!.Id}/assign", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow });
 
         //Assert
         assignResp.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -139,7 +139,7 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
         var (userId, _, peldanyId) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
 
-        var resp = await client.PostAsJsonAsync($"/Rendeles/{Guid.NewGuid()}/assign", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow });
+        var resp = await client.PostAsJsonAsync($"/api/Rendeles/{Guid.NewGuid()}/assign", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow });
 
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
@@ -149,9 +149,9 @@ public class RendelesApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseF
     {
         var (userId, typeId, _) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Rendeles", new RendelesWriteDto { UserId = userId, TypeId = typeId, Date = DateTime.UtcNow, Quantity = 1, CompletedQuantity = 0 })).Content.ReadFromJsonAsync<RendelesReadDto>();
 
-        var resp = await client.PostAsJsonAsync($"/Rendeles/{created!.Id}/assign", new KolcsonzesWriteDto { UserId = userId, PeldanyId = Guid.NewGuid(), Date = DateTime.UtcNow });
+        var resp = await client.PostAsJsonAsync($"/api/Rendeles/{created!.Id}/assign", new KolcsonzesWriteDto { UserId = userId, PeldanyId = Guid.NewGuid(), Date = DateTime.UtcNow });
 
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }

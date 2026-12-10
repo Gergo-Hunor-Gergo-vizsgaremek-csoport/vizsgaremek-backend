@@ -31,9 +31,9 @@ public class KolcsonzesApiTests(DatabaseFixture fixture) : IClassFixture<Databas
     {
         var (userId, peldanyId) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Kolcsonzes", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow })).Content.ReadFromJsonAsync<KolcsonzesReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Kolcsonzes", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow })).Content.ReadFromJsonAsync<KolcsonzesReadDto>();
 
-        var resp = await client.GetAsync($"/Kolcsonzes/{created!.Id}");
+        var resp = await client.GetAsync($"/api/Kolcsonzes/{created!.Id}");
 
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
     }
@@ -42,7 +42,7 @@ public class KolcsonzesApiTests(DatabaseFixture fixture) : IClassFixture<Databas
     public async Task GetById_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.GetAsync($"/Kolcsonzes/{Guid.NewGuid()}");
+        var resp = await client.GetAsync($"/api/Kolcsonzes/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -51,7 +51,7 @@ public class KolcsonzesApiTests(DatabaseFixture fixture) : IClassFixture<Databas
     {
         var (userId, peldanyId) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PostAsJsonAsync("/Kolcsonzes", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow });
+        var resp = await client.PostAsJsonAsync("/api/Kolcsonzes", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow });
         resp.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
@@ -61,16 +61,16 @@ public class KolcsonzesApiTests(DatabaseFixture fixture) : IClassFixture<Databas
         //Arrange
         var (userId, peldanyId) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Kolcsonzes", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow })).Content.ReadFromJsonAsync<KolcsonzesReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Kolcsonzes", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow })).Content.ReadFromJsonAsync<KolcsonzesReadDto>();
         var newExpiration = DateTime.UtcNow.AddDays(5);
 
         //Act
-        var putResp = await client.PutAsJsonAsync($"/Kolcsonzes/{created!.Id}", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow, ExpirationDate = newExpiration });
+        var putResp = await client.PutAsJsonAsync($"/api/Kolcsonzes/{created!.Id}", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow, ExpirationDate = newExpiration });
 
         //Assert
         putResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Kolcsonzes/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Kolcsonzes/{created.Id}");
         var updated = await getResp.Content.ReadFromJsonAsync<KolcsonzesReadDto>();
         updated!.ExpirationDate.Should().NotBeNull();
         (updated.ExpirationDate!.Value - newExpiration).Duration().Should().BeLessThanOrEqualTo(TimeSpan.FromSeconds(1));
@@ -81,7 +81,7 @@ public class KolcsonzesApiTests(DatabaseFixture fixture) : IClassFixture<Databas
     {
         var (userId, peldanyId) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var resp = await client.PutAsJsonAsync($"/Kolcsonzes/{Guid.NewGuid()}", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow });
+        var resp = await client.PutAsJsonAsync($"/api/Kolcsonzes/{Guid.NewGuid()}", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow });
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -91,15 +91,15 @@ public class KolcsonzesApiTests(DatabaseFixture fixture) : IClassFixture<Databas
         //Arrange
         var (userId, peldanyId) = await SeedAsync();
         var client = fixture.Factory.CreateClient();
-        var created = await (await client.PostAsJsonAsync("/Kolcsonzes", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow })).Content.ReadFromJsonAsync<KolcsonzesReadDto>();
+        var created = await (await client.PostAsJsonAsync("/api/Kolcsonzes", new KolcsonzesWriteDto { UserId = userId, PeldanyId = peldanyId, Date = DateTime.UtcNow })).Content.ReadFromJsonAsync<KolcsonzesReadDto>();
 
         //Act
-        var delResp = await client.DeleteAsync($"/Kolcsonzes/{created!.Id}");
+        var delResp = await client.DeleteAsync($"/api/Kolcsonzes/{created!.Id}");
 
         //Assert
         delResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var getResp = await client.GetAsync($"/Kolcsonzes/{created.Id}");
+        var getResp = await client.GetAsync($"/api/Kolcsonzes/{created.Id}");
         getResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -107,7 +107,7 @@ public class KolcsonzesApiTests(DatabaseFixture fixture) : IClassFixture<Databas
     public async Task Delete_WhenMissing_ShouldReturnNotFound()
     {
         var client = fixture.Factory.CreateClient();
-        var resp = await client.DeleteAsync($"/Kolcsonzes/{Guid.NewGuid()}");
+        var resp = await client.DeleteAsync($"/api/Kolcsonzes/{Guid.NewGuid()}");
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }
