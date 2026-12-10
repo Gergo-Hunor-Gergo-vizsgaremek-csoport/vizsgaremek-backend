@@ -7,7 +7,7 @@ using VizsgaremekBackend.Data;
 namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("/api/[controller]")]
 public class AdminController(VizsgaremekContext db, RoleManager<IdentityRole<Guid>> roleManager) : ControllerBase
 {
     /// <summary>

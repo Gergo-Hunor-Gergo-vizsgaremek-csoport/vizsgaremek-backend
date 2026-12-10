@@ -5,7 +5,7 @@ using VizsgaremekBackend.Interfaces;
 namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("/api/[controller]")]
 public class RendelesController(IRendelesService rendelesService) : ControllerBase
 {
     /// <summary>

@@ -5,7 +5,7 @@ using VizsgaremekBackend.Interfaces;
 namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("/api/[controller]")]
 public class KolcsonzesController(IKolcsonzesService kolcsonzesService) : ControllerBase
 {
     /// <summary>

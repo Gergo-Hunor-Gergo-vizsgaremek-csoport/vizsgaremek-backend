@@ -167,7 +167,7 @@ public class Program
             app.UseSwaggerUI();
 
             //redirect / to /swagger
-            app.MapGet("/", () => Results.Redirect("/swagger"));
+            app.MapGet("/api", () => Results.Redirect("/swagger"));
         }
 
         app.UseHttpsRedirection();
@@ -175,12 +175,12 @@ public class Program
         app.UseAuthentication();
         app.UseAuthorization();
 
-        app.MapHealthChecks("/health").AllowAnonymous();
+        app.MapHealthChecks("/api/health").AllowAnonymous();
 
-        app.MapGroup("/auth")
+        app.MapGroup("/api/auth")
             .MapIdentityApi<User>();
         
-        app.MapPost("/auth/logout", async (SignInManager<User> signInManager) =>
+        app.MapPost("/api/auth/logout", async (SignInManager<User> signInManager) =>
         {
             await signInManager.SignOutAsync();
             return Results.Ok();

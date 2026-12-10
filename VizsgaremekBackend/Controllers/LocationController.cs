@@ -6,7 +6,7 @@ using VizsgaremekBackend.Services;
 namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("/api/[controller]")]
 public class LocationController(LocationService locationService) : ControllerBase
 {
     /// <summary>

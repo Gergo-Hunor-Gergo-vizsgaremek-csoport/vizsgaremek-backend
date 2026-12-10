@@ -9,7 +9,7 @@ using VizsgaremekBackend.Models;
 namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("/api/[controller]")]
 public class UserController(IUserService userService, IUserRoleService userRoleService, IMapper mapper) : ControllerBase
 {
     /// <summary>

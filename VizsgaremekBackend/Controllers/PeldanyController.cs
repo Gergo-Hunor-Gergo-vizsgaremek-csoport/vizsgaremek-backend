@@ -6,7 +6,7 @@ using VizsgaremekBackend.Exceptions;
 
 namespace VizsgaremekBackend.Controllers;
 [ApiController]
-[Route("[controller]")]
+[Route("/api/[controller]")]
 public class PeldanyController(IPeldanyService peldanyService) : ControllerBase
 {
     /// <summary>

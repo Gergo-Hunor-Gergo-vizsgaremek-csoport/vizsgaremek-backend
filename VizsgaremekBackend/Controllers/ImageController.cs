@@ -7,7 +7,7 @@ using VizsgaremekBackend.Interfaces;
 namespace VizsgaremekBackend.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("/api/[controller]")]
 public class ImageController(IFileService fileService) : ControllerBase
 {
     private const string ImagePrefix = "types/";
