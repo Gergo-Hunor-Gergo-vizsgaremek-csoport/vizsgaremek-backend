@@ -141,6 +141,11 @@ public class Program
 
         app.UseExceptionHandler();
 
+        app.UseForwardedHeaders(new ForwardedHeadersOptions
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto |  ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedPrefix
+        });
+        
         app.UseCors("AllowFrontend");
         
         /*
@@ -171,14 +176,6 @@ public class Program
             app.MapGet("/", () => Results.Redirect("/swagger"));
         }
 
-
-
-        app.UseForwardedHeaders(new ForwardedHeadersOptions
-        {
-            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto |  ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedPrefix
-        });
-        
-        
         app.UseHttpsRedirection();
 
         app.UseAuthentication();
