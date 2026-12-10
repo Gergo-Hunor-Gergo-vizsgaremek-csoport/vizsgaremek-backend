@@ -1,5 +1,6 @@
 using Amazon.Runtime;
 using Amazon.S3;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
@@ -140,6 +141,11 @@ public class Program
 
         app.UseExceptionHandler();
 
+        app.UseForwardedHeaders(new ForwardedHeadersOptions
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto |  ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedPrefix
+        });
+        
         app.UseCors("AllowFrontend");
         
         /*
