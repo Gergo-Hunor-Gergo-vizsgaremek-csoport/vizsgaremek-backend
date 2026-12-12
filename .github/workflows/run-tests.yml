@@ -2,7 +2,10 @@ name: Run ASP.NET Tests
 
 on:
   pull_request:
-    
+  push: 
+    branches:
+      - staging
+
 permissions:
   contents: read
   checks: write
