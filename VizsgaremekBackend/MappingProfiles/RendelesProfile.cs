@@ -8,8 +8,8 @@ public class RendelesProfile : Profile
 {
     public RendelesProfile()
     {
+        CreateMap<Rendeles, RendelesReadDto>().ForMember(dest => dest.TypeName, opt => opt.MapFrom(src => src.Type.Name));
         CreateMap<RendelesReadDto, Rendeles>();
-        CreateMap<Rendeles, RendelesReadDto>();
         
         CreateMap<RendelesWriteDto, Rendeles>();
         CreateMap<Rendeles, RendelesWriteDto>();

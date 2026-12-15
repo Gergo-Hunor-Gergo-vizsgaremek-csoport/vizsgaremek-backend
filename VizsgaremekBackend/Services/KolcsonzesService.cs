@@ -14,7 +14,7 @@ public class KolcsonzesService(VizsgaremekContext vizsgaremekContext, IMapper ma
     /// <inheritdoc />
     public async Task<KolcsonzesReadDto> GetAsync(Guid id)
     {
-        Kolcsonzes result = await vizsgaremekContext.Kolcsonzess.SingleOrDefaultAsync(x => x.Id == id)
+        Kolcsonzes result = await vizsgaremekContext.Kolcsonzess.Include(x=>x.Peldany).ThenInclude(x=> x.Type).SingleOrDefaultAsync(x => x.Id == id)
             ?? throw new NotFoundException(nameof(Kolcsonzes), id);
 
         return mapper.Map<KolcsonzesReadDto>(result);

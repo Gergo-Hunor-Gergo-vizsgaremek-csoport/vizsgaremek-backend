@@ -28,4 +28,6 @@ public class PeldanyReadDto
     public Guid FelelosId { get; set; }
     
     public Guid LocationId { get; set; }
+    
+    public string TypeName { get; set; }
 }

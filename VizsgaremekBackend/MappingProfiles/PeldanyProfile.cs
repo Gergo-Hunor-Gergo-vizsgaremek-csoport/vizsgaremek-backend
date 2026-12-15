@@ -8,7 +8,7 @@ public class PeldanyProfile : Profile
 {
     public PeldanyProfile()
     {
-        CreateMap<Peldany, PeldanyReadDto>();
+        CreateMap<Peldany, PeldanyReadDto>().ForMember(dest => dest.TypeName, opt => opt.MapFrom(src => src.Type.Name));
         CreateMap<PeldanyReadDto, Peldany>();
 
         CreateMap<PeldanyWriteDto, Peldany>();
