@@ -108,7 +108,8 @@ public class UserService(
 
         if (user is null) throw new NotFoundException(nameof(User), id);
 
-        return user.Kolcsonzesek
+        return vizsgaremekContext.Users.Include(x=>x.Kolcsonzesek).ThenInclude(x=>x.Peldany).ThenInclude(x=>x.Type)
+            .SingleOrDefault(x=>x.Id == id)!.Kolcsonzesek
             .Select(mapper.Map<KolcsonzesReadDto>)
             .ToArray();
     }
@@ -122,8 +123,9 @@ public class UserService(
 
         if (user is null) throw new NotFoundException(nameof(User), id);
 
-        return user.Rendeleses
-            .Select(x => mapper.Map<RendelesReadDto>(x))
+        return vizsgaremekContext.Users.Include(x=>x.Rendeleses).ThenInclude(x=>x.Type)
+            .SingleOrDefault(x=>x.Id == id)!.Rendeleses
+            .Select(mapper.Map<RendelesReadDto>)
             .ToArray();
     }
 
@@ -136,7 +138,8 @@ public class UserService(
 
         if (user is null) throw new NotFoundException(nameof(User), id);
 
-        return user.Peldanys
+        return vizsgaremekContext.Users.Include(x=>x.Peldanys).ThenInclude(x=>x.Type)
+            .SingleOrDefault(x=>x.Id == id)!.Peldanys
             .Select(x => mapper.Map<PeldanyReadDto>(x))
             .ToArray();
     }

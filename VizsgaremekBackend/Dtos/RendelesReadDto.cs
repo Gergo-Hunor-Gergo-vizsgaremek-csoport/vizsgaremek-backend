@@ -8,4 +8,6 @@ public class RendelesReadDto
     public DateTime Date { get; set; }
     public int Quantity { get; set; }
     public int CompletedQuantity { get; set; }
+    
+    public string TypeName { get; set; }
 }

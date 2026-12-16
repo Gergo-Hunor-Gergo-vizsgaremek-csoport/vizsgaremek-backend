@@ -14,7 +14,7 @@ public class PeldanyService(VizsgaremekContext vizsgaremekContext, IMapper mappe
     /// <inheritdoc />
     public async Task<PeldanyReadDto> GetAsync(Guid id)
     {
-        Peldany result = await vizsgaremekContext.Peldanys.SingleOrDefaultAsync(x => x.Id == id)
+        Peldany result = await vizsgaremekContext.Peldanys.Include(x=>x.Type).SingleOrDefaultAsync(x => x.Id == id)
             ?? throw new NotFoundException(nameof(Peldany), id);
 
         return mapper.Map<PeldanyReadDto>(result);
@@ -26,7 +26,8 @@ public class PeldanyService(VizsgaremekContext vizsgaremekContext, IMapper mappe
         if (limit < 0) throw new BadRequestException("Limit must be greater than or equal to 0.");
         if (offset < 0) throw new BadRequestException("Offset must be greater than or equal to 0.");
         
-        Peldany[] result = await vizsgaremekContext.Peldanys.Where(x => x.TypeId == typeId).OrderBy(x => x.TypeId)
+        Peldany[] result = await vizsgaremekContext.Peldanys.Include(x=>x.Type)
+            .Where(x => x.TypeId == typeId).OrderBy(x => x.TypeId)
             .Skip(offset).Take(limit).ToArrayAsync();
         
         return mapper.Map<PeldanyReadDto[]>(result);
@@ -95,7 +96,7 @@ public class PeldanyService(VizsgaremekContext vizsgaremekContext, IMapper mappe
 
         if (peldany is null) throw new NotFoundException(nameof(Peldany), id);
 
-        return vizsgaremekContext.Peldanys
+        return vizsgaremekContext.Peldanys.Include(x=>x.Type)
             .Where(x => x.ParentId == id)
             .Skip(offset)
             .Take(limit)

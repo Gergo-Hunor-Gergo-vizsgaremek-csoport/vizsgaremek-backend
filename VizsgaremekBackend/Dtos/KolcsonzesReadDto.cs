@@ -24,4 +24,6 @@ public class KolcsonzesReadDto
     /// Time when the kolcsonzes ends
     /// </summary>
     public DateTime? ExpirationDate { get; set; }
+    
+    public string TypeName { get; set; }
 }
