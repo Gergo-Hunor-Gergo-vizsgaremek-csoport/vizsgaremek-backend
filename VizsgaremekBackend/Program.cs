@@ -1,5 +1,6 @@
 using Amazon.Runtime;
 using Amazon.S3;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,9 @@ public class Program
                 .LogTo(Console.WriteLine, LogLevel.Information)
                 .UseLowerCaseNamingConvention();
         });
+
+        builder.Services.AddDataProtection()
+            .PersistKeysToDbContext<VizsgaremekContext>();
         
         // Auth
         builder.Services.AddIdentityApiEndpoints<User>(options =>

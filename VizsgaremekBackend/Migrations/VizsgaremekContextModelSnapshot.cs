@@ -17,10 +17,33 @@ namespace VizsgaremekBackend.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("text")
+                        .HasColumnName("friendlyname");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("text")
+                        .HasColumnName("xml");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dataprotectionkeys");
+
+                    b.ToTable("dataprotectionkeys", (string)null);
+                });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
@@ -571,7 +594,7 @@ namespace VizsgaremekBackend.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_kolcsonzess_user_userid");
+                        .HasConstraintName("fk_kolcsonzess_users_userid");
 
                     b.Navigation("KolcsonzoUser");
 
@@ -585,7 +608,7 @@ namespace VizsgaremekBackend.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_logs_user_userid");
+                        .HasConstraintName("fk_logs_users_userid");
 
                     b.Navigation("User");
                 });
@@ -602,7 +625,7 @@ namespace VizsgaremekBackend.Migrations
                         .HasForeignKey("FelelosId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_peldanys_user_felelosid");
+                        .HasConstraintName("fk_peldanys_users_felelosid");
 
                     b.HasOne("VizsgaremekBackend.Models.Location", "Location")
                         .WithMany("Peldanys")
@@ -648,7 +671,7 @@ namespace VizsgaremekBackend.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_rendeleses_user_userid");
+                        .HasConstraintName("fk_rendeleses_users_userid");
 
                     b.Navigation("Type");
 
