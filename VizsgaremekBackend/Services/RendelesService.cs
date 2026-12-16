@@ -14,7 +14,8 @@ public class RendelesService(VizsgaremekContext vizsgaremekContext, IMapper mapp
     /// <inheritdoc />
     public async Task<RendelesReadDto> GetAsync(Guid id)
     {
-        Rendeles result = await vizsgaremekContext.Rendeleses.SingleOrDefaultAsync(x => x.Id == id)
+        Rendeles result = await vizsgaremekContext.Rendeleses.Include(x=>x.Type)
+                              .SingleOrDefaultAsync(x => x.Id == id)
             ?? throw new NotFoundException(nameof(Rendeles), id);
 
         return mapper.Map<RendelesReadDto>(result);
